@@ -8,6 +8,7 @@ type TeamMemberRow = IDataObject & {
 	firstName?: string;
 	lastName?: string;
 	roleId?: string | number;
+	roleIds?: string[];
 	email?: string;
 	id?: string | number;
 	sid?: string | number;
@@ -16,7 +17,7 @@ type TeamMemberRow = IDataObject & {
 
 function buildLabel(m: TeamMemberRow): string {
 	const fullName = m?.fullName || [m?.firstName, m?.lastName].filter(Boolean).join(' ') || 'Unknown';
-	const role = m?.roleId ?? '—';
+	const role = Array.isArray(m?.roleIds) && m.roleIds.length ? m.roleIds.join(', ') : (m?.roleId ?? '—');
 	const email = m?.email ?? '';
 	return [fullName, role, email].filter(Boolean).join(' - ');
 }
@@ -37,4 +38,23 @@ export async function teamMember_getTeamMembersByEmail(this: ILoadOptionsFunctio
 		name: buildLabel(m),
 		value: String(m?.email ?? 'Unknown'),
 	}));
+}
+
+type TenantRoleRow = IDataObject & {
+	id?: string;
+	name?: string | null;
+	type?: string;
+	isSystemRole?: boolean;
+};
+
+/** Tenant roles of type `course`, which can be bound to single courses. */
+export async function teamMember_getCourseRoles(this: ILoadOptionsFunctions) {
+	const res = await lsRequest.call(this, 'GET', '/team-members/roles');
+	const rows = ensureArray(res) as TenantRoleRow[];
+	return rows
+		.filter((r) => r?.id && r.type === 'course')
+		.map((r) => ({
+			name: r.name ? `${r.name} (${r.id})` : String(r.id),
+			value: String(r.id),
+		}));
 }

@@ -77,6 +77,22 @@ export const instantProperties: INodeProperties[] = [
 				description: 'Triggers when a member is added to or removed from a group',
 			},
 			{
+				name: 'Guardian Case Opened',
+				value: 'guardian.caseOpened',
+				description: 'Triggers when the Guardian opens a case for a member because of a new detection (once per case)',
+			},
+			{
+				name: 'Guardian Clarification Received',
+				value: 'guardian.clarificationReceived',
+				description: 'Triggers when a member answers a clarification request of the Guardian',
+			},
+			{
+				name: 'Guardian Member Restriction Changed',
+				value: 'guardian.memberRestrictionChanged',
+				description:
+					'Triggers when the Guardian blocks a member, asks them for a clarification, unblocks or releases them (by a team member or automatically); not when a block with an end date runs out',
+			},
+			{
 				name: 'Lesson Completed',
 				value: 'lesson.completed',
 				description: 'Triggers when a lesson has been completed by a member',
@@ -640,6 +656,56 @@ export const instantProperties: INodeProperties[] = [
 				default: '',
 				description:
 					'Filter for a specific user role. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+			},
+		],
+	},
+	// Guardian Case Opened
+	{
+		displayName: 'Guardian Case Options',
+		name: 'additionalGuardianCaseOpened',
+		type: 'collection',
+		default: {},
+		placeholder: 'Add option',
+		displayOptions: { show: { event: ['guardian.caseOpened'] } },
+		options: [
+			{
+				displayName: 'Minimum Rating',
+				name: 'minRating',
+				type: 'options',
+				default: '',
+				description: 'Only cases whose first detection has at least this rating',
+				options: [
+					{ name: 'All', value: '' },
+					{ name: 'Low', value: 'low' },
+					{ name: 'Medium', value: 'medium' },
+					{ name: 'High', value: 'high' },
+				],
+			},
+		],
+	},
+	// Guardian Member Restriction Changed
+	{
+		displayName: 'Guardian Restriction Options',
+		name: 'additionalGuardianRestrictionChanged',
+		type: 'collection',
+		default: {},
+		placeholder: 'Add option',
+		displayOptions: { show: { event: ['guardian.memberRestrictionChanged'] } },
+		options: [
+			{
+				displayName: 'Action',
+				name: 'action',
+				type: 'options',
+				default: '',
+				description:
+					'Filter by restriction action. Unblocked = a block ended, Released = a clarification was accepted.',
+				options: [
+					{ name: 'All', value: '' },
+					{ name: 'Blocked', value: 'blocked' },
+					{ name: 'Clarification Requested', value: 'clarificationRequested' },
+					{ name: 'Released', value: 'released' },
+					{ name: 'Unblocked', value: 'unblocked' },
+				],
 			},
 		],
 	},

@@ -2,7 +2,7 @@
 
 ![n8n](https://img.shields.io/badge/n8n-2.17.2+-brightgreen)
 
-![Version](https://img.shields.io/badge/version-1.7.0-blue)
+![Version](https://img.shields.io/badge/version-1.8.0-blue)
 
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -23,9 +23,9 @@ n8n is an easy-to-use tool that allows you to automate actions between different
 
 ## 🚀 Features
 
-- **17 resources** fully supported (Member, Course, Group, Bundle, Hub, Module, Community, Calendar Event, Custom Fields, Popup, Webhook, Role, Submission, User, Team Member, AI, API Call)
-- **108 action endpoints** for maximum flexibility
-- **Instant trigger (webhook-based)** with 20 event types for real-time automation
+- **18 resources** fully supported (Member, Course, Group, Bundle, Hub, Module, Community, Calendar Event, Custom Fields, Popup, Webhook, Role, Submission, User, Team Member, Guardian, AI, API Call)
+- **123 action endpoints** for maximum flexibility
+- **Instant trigger (webhook-based)** with 23 event types for real-time automation
 - **Polling trigger** with 11 event types for scheduled polling
 - **Flexible API call** resource for custom endpoints
 
@@ -40,10 +40,10 @@ n8n is an easy-to-use tool that allows you to automate actions between different
 - Add member to bundles also updates existing accesses: end date, remove end date, pause until a date, unlimited pause, resume
 - Get course progress, get module progress, get lesson progress, set course progress, reset course progress
 
-### 📚 **Course** (9 operations)
+### 📚 **Course** (10 operations)
 
 - Get many published courses, publish course, get course modules, get course modules for member
-- Get course members, get course access requests, get course submissions (optionally only ungraded)
+- Get course members, get course team members, get course access requests, get course submissions (optionally only ungraded)
 - Create lesson, update lesson
 
 ### 👥 **Group** (13 operations)
@@ -59,6 +59,7 @@ n8n is an easy-to-use tool that allows you to automate actions between different
 ### 🏠 **Hub** (6 operations)
 
 - Get many hubs, get hub templates, get hub template variables, create hub, add hub access, remove hub access
+- Hub access for members, team members (with role Member or Editor), groups, and bundles
 
 ### 📖 **Module** (3 operations)
 
@@ -99,9 +100,16 @@ n8n is an easy-to-use tool that allows you to automate actions between different
 - Get a submission, get many submissions, grade a submission, add comment to submission
 - Grading and comments are posted in the name of a team member; get many can return only ungraded submissions
 
-### 👤 **Team Member** (3 operations)
+### 👤 **Team Member** (7 operations)
 
-- Get many team members, get team member by email, get team member by ID
+- Get many team members, get team member by email, get team member by ID (ID or email)
+- Get team member roles (tenant roles: system and custom roles)
+- Get team member courses, set course roles, remove course roles
+
+### 🛡️ **Guardian** (10 operations)
+
+- Get many cases, get case, get member status
+- Add note, mark as no threat, block, unblock, request clarification, whitelist, remove from whitelist
 
 ### 📢 **User** (2 operations)
 
@@ -113,7 +121,7 @@ n8n is an easy-to-use tool that allows you to automate actions between different
 
 ### 🛡️ **Role** (1 operation)
 
-- Get many roles
+- Get many roles (legacy roles, deprecated by LearningSuite: use Team Member → Get Roles)
 
 ### 🛠️ **API Call** (1 operation)
 
@@ -139,6 +147,9 @@ The LearningSuite trigger supports the following events:
 - ✅ Exam Completed
 - ✅ Exam Graded
 - ✅ Group User Access Changed
+- ✅ Guardian Case Opened
+- ✅ Guardian Clarification Received
+- ✅ Guardian Member Restriction Changed
 - ✅ Lesson Completed
 - ✅ New Access Request
 - ✅ New Feedback Created
@@ -318,6 +329,27 @@ The Submission resource covers the submissions of tasks in lessons (text, file u
 - **Add Comment** posts in the name of a team member. `Internal` comments are visible to team members only and do not notify the member.
 - **Only Ungraded** (Get Many and Course → Get Submissions) returns the latest ungraded submission per member and task. Grading removes entries from this list, so when grading page by page, always fetch with offset 0.
 - **Grader** and **Author** must be team members, not members; besides the ID, their email works as well.
+
+### Guardian
+
+The Guardian detects suspicious activity of members (e.g. content scraping, external video access, too many devices) and opens a case for it.
+
+- **Member** accepts the global member ID or the email, e.g. the member ID from a Guardian trigger.
+- **Acting Team Member** is required for every action. It is recorded in the Guardian timeline as the one who took the action and needs the permission to update members.
+- **Get Many Cases** returns the cases with one status (default `OPEN`), most recently updated first. **Get Case** adds the newest 50 detections and the review timeline.
+- **Block** locks the member out until `Blocked Until` or until a team member unblocks them, and closes the open case as `BLOCKED`. **Mark as No Threat** closes it as `IGNORED` and resets the risk score. **Whitelist** stops all detections for the member and closes it as `WHITELISTED`.
+- **Request Clarification** asks the member a question. `Lock Member Until` decides whether they are locked out until they answered, until a team member reviewed the answer, or not at all. Only for monitored members that are not blocked.
+- Every action returns the new Guardian status of the member.
+
+### Team member roles
+
+LearningSuite now has tenant roles: a team member can have several roles, and besides the system roles there are custom roles.
+
+- Roles of type `global` apply to the whole platform, roles of type `course` can also be bound to single courses. A team member has at most one role per course.
+- **Set Course Roles** binds a course role to up to 1000 courses and replaces the role the team member already had there. **Remove Course Roles** removes it again; access through a tenant-wide role, a category role, a bundle, or a group stays.
+- **Get Courses** and **Course → Get Team Members** show the role a team member effectively has on a course (`effectiveCourseRoleId`).
+- The course dropdown lists published courses. For a course that is not published yet, use the course ID returned by Get Courses.
+- The role filter of the webhook events New Login and User Activation Status Changed still takes the legacy roles (`owner`, `admin`, `course-admin`, `trainer`, `user-admin`, `community-manager`, `member`).
 
 ### ⚡ Instant Webhook Trigger Setup
 
