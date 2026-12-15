@@ -198,7 +198,7 @@ export const customFieldsProperties: INodeProperties[] = [
 		type: 'string',
 		default: '',
 		description:
-			'If specified, the profile with this ID is used. Takes precedence over Profile Index and Profile Name.',
+			'If specified, the profile with this ID is used. Takes precedence over Profile Index and Profile Name. If no profile with this ID exists, the request fails with status 400.',
 		displayOptions: {
 			show: {
 				resource: ['customFields'],
@@ -218,7 +218,7 @@ export const customFieldsProperties: INodeProperties[] = [
 		type: 'number',
 		default: null,
 		description:
-			'If specified, the profile with this index is used. Ignored if Profile ID is set. Takes precedence over Profile Name. If not specified or if the index does not exist for a given field key, the value in the default/first profile is returned.',
+			'If specified, the profile with this index is used. Ignored if Profile ID is set. Takes precedence over Profile Name. If not specified, the default/first profile is used. If no profile with this index exists, setting values and Get Profile by Card fail with status 400; Get Store Values returns the value of the default/first profile instead.',
 		displayOptions: {
 			show: {
 				resource: ['customFields'],
@@ -239,7 +239,7 @@ export const customFieldsProperties: INodeProperties[] = [
 		type: 'string',
 		default: '',
 		description:
-			'If specified, the first profile with this name is used. Ignored if Profile ID or Profile Index is set.',
+			'If specified, the first profile with this name is used. Ignored if Profile ID or Profile Index is set. If no profile with this name exists, the request fails with status 400.',
 		displayOptions: {
 			show: {
 				resource: ['customFields'],

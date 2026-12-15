@@ -5,7 +5,7 @@
 
 ![n8n](https://img.shields.io/badge/n8n-2.17.2+-brightgreen)
 
-![Version](https://img.shields.io/badge/version-1.7.0-blue)
+![Version](https://img.shields.io/badge/version-1.8.0-blue)
 
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -37,9 +37,9 @@ Die Node nutzt die öffentliche LearningSuite API. LearningSuite sowie dessen Ma
 
 ## 🚀 Features
 
-- **17 Ressourcen** vollständig unterstützt (Member, Course, Group, Bundle, Hub, Module, Community, Calendar Event, Custom Fields, Popup, Webhook, Role, Submission, User, Team Member, AI, API Call)
-- **108 Action-Endpunkte** für maximale Flexibilität
-- **Instant Trigger (Webhook-basierend)** mit 20 Event-Types für Echtzeit-Automatisierung
+- **18 Ressourcen** vollständig unterstützt (Member, Course, Group, Bundle, Hub, Module, Community, Calendar Event, Custom Fields, Popup, Webhook, Role, Submission, User, Team Member, Guardian, AI, API Call)
+- **123 Action-Endpunkte** für maximale Flexibilität
+- **Instant Trigger (Webhook-basierend)** mit 23 Event-Types für Echtzeit-Automatisierung
 - **Polling Trigger** mit 11 Event-Types für zeitgesteuerte Abfragen
 - **Flexible API Call** Resource für custom Endpunkte
 
@@ -54,10 +54,10 @@ Die Node nutzt die öffentliche LearningSuite API. LearningSuite sowie dessen Ma
 - Add Member to Bundles ändert auch bestehende Zugänge: Enddatum, Enddatum entfernen, Pausieren bis Datum, unbefristet pausieren, Pause beenden
 - Get Course Progress, Get Module Progress, Get Lesson Progress, Set Course Progress, Reset Course Progress
 
-### 📚 **Course** (9 Operationen)
+### 📚 **Course** (10 Operationen)
 
 - Get Many Published Courses, Publish Course, Get Course Modules, Get Course Modules for Member
-- Get Course Members, Get Course Access Requests, Get Course Submissions (optional nur unbewertete)
+- Get Course Members, Get Course Team Members, Get Course Access Requests, Get Course Submissions (optional nur unbewertete)
 - Create Lesson, Update Lesson
 
 ### 👥 **Group** (13 Operationen)
@@ -73,6 +73,7 @@ Die Node nutzt die öffentliche LearningSuite API. LearningSuite sowie dessen Ma
 ### 🏠 **Hub** (6 Operationen)
 
 - Get Many Hubs, Get Hub Templates, Get Hub Template Variables, Create Hub, Add Hub Access, Remove Hub Access
+- Hub-Zugriff für Member, Team Member (mit Rolle Member oder Editor), Gruppen und Bundles
 
 ### 📖 **Module** (3 Operationen)
 
@@ -113,9 +114,16 @@ Die Node nutzt die öffentliche LearningSuite API. LearningSuite sowie dessen Ma
 - Get Submission, Get Many Submissions, Grade Submission, Add Comment to Submission
 - Bewertungen und Kommentare laufen im Namen eines Team Members; Get Many liefert auf Wunsch nur unbewertete Einreichungen
 
-### 👤 **Team Member** (3 Operationen)
+### 👤 **Team Member** (7 Operationen)
 
-- Get Many Team Members, Get Team Member by Email, Get Team Member by ID
+- Get Many Team Members, Get Team Member by Email, Get Team Member by ID (ID oder E-Mail)
+- Get Team Member Roles (Tenant-Rollen: System- und eigene Rollen)
+- Get Team Member Courses, Set Course Roles, Remove Course Roles
+
+### 🛡️ **Guardian** (10 Operationen)
+
+- Get Many Cases, Get Case, Get Member Status
+- Add Note, Mark as No Threat, Block, Unblock, Request Clarification, Whitelist, Remove From Whitelist
 
 ### 📢 **User** (2 Operationen)
 
@@ -127,7 +135,7 @@ Die Node nutzt die öffentliche LearningSuite API. LearningSuite sowie dessen Ma
 
 ### 🛡️ **Role** (1 Operation)
 
-- Get Many Roles
+- Get Many Roles (alte Rollen, von LearningSuite als veraltet markiert: stattdessen Team Member → Get Roles)
 
 ### 🛠️ **API Call** (1 Operation)
 
@@ -153,6 +161,9 @@ Der LearningSuite Trigger unterstützt folgende Events:
 - ✅ Exam Completed
 - ✅ Exam Graded
 - ✅ Group User Access Changed
+- ✅ Guardian Case Opened
+- ✅ Guardian Clarification Received
+- ✅ Guardian Member Restriction Changed
 - ✅ Lesson Completed
 - ✅ New Access Request
 - ✅ New Feedback Created
@@ -370,6 +381,27 @@ Die Ressource Submission deckt die Einreichungen zu Aufgaben in Lektionen ab (Te
 - **Add Comment** kommentiert im Namen eines Team Members. `Internal`-Kommentare sehen nur Team Member, der Member wird nicht benachrichtigt.
 - **Only Ungraded** (Get Many und Course → Get Submissions) liefert pro Member und Aufgabe die neueste unbewertete Einreichung. Bewerten entfernt Einträge aus dieser Liste — wer seitenweise bewertet, ruft deshalb immer mit Offset 0 ab.
 - **Grader** und **Author** müssen Team Member sein, keine Member; statt der ID funktioniert auch die E-Mail.
+
+### Guardian
+
+Der Guardian erkennt verdächtiges Verhalten von Membern (z. B. Content-Scraping, Zugriff auf externe Videos, zu viele Geräte) und legt dafür einen Fall an.
+
+- **Member** nimmt die globale Member-ID oder die E-Mail, z. B. die Member-ID aus einem Guardian-Trigger.
+- **Acting Team Member** ist bei jeder Aktion Pflicht. Er steht im Guardian-Verlauf als derjenige, der gehandelt hat, und braucht das Recht, Member zu bearbeiten.
+- **Get Many Cases** liefert die Fälle mit einem Status (Standard `OPEN`), zuletzt geänderte zuerst. **Get Case** liefert zusätzlich die neuesten 50 Erkennungen und den Prüfverlauf.
+- **Block** sperrt den Member bis `Blocked Until` oder bis ein Team Member ihn entsperrt und schließt den offenen Fall als `BLOCKED`. **Mark as No Threat** schließt ihn als `IGNORED` und setzt den Risk-Score zurück. **Whitelist** stoppt alle Erkennungen für den Member und schließt ihn als `WHITELISTED`.
+- **Request Clarification** stellt dem Member eine Frage. `Lock Member Until` legt fest, ob er gesperrt bleibt, bis er geantwortet hat, bis ein Team Member die Antwort geprüft hat, oder gar nicht. Nur für überwachte Member, die nicht gesperrt sind.
+- Jede Aktion liefert den neuen Guardian-Status des Members zurück.
+
+### Team-Member-Rollen
+
+LearningSuite hat jetzt Tenant-Rollen: Ein Team Member kann mehrere Rollen haben, und neben den System-Rollen gibt es eigene Rollen.
+
+- Rollen vom Typ `global` gelten auf der ganzen Plattform, Rollen vom Typ `course` lassen sich auch an einzelne Kurse binden. Pro Kurs hat ein Team Member höchstens eine Rolle.
+- **Set Course Roles** bindet eine Kursrolle an bis zu 1000 Kurse und ersetzt die Rolle, die der Team Member dort schon hatte. **Remove Course Roles** entfernt sie wieder; Zugriff über eine globale Rolle, eine Kategorie-Rolle, ein Bundle oder eine Gruppe bleibt.
+- **Get Courses** und **Course → Get Team Members** zeigen die Rolle, die ein Team Member auf einem Kurs tatsächlich hat (`effectiveCourseRoleId`).
+- Das Kurs-Dropdown listet veröffentlichte Kurse. Für einen noch nicht veröffentlichten Kurs die Kurs-ID aus Get Courses verwenden.
+- Der Rollenfilter der Webhook-Events New Login und User Activation Status Changed nimmt weiterhin die alten Rollen (`owner`, `admin`, `course-admin`, `trainer`, `user-admin`, `community-manager`, `member`).
 
 ### ⚡ Instant Webhook Trigger Setup
 

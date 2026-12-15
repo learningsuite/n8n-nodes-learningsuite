@@ -47,9 +47,15 @@ export const resourceSelector: INodeProperties = {
 			description: 'Manage user groups (create/delete, add/remove members, assign courses/bundles)',
 		},
 		{
+			name: 'Guardian',
+			value: 'guardian',
+			description:
+				'Review Guardian cases and react to suspicious members (block, unblock, clarification, whitelist, notes)',
+		},
+		{
 			name: 'Hub',
 			value: 'hub',
-			description: 'Manage hubs and templates; Add or remove access to members/groups/bundles',
+			description: 'Manage hubs and templates; Add or remove access to members/team members/groups/bundles',
 		},
 		{
 			name: 'Member',
@@ -69,7 +75,7 @@ export const resourceSelector: INodeProperties = {
 		{
 			name: 'Role',
 			value: 'role',
-			description: 'Retrieve available user roles',
+			description: 'Retrieve legacy user roles (deprecated, use Team Member → Get Roles)',
 		},
 		{
 			name: 'Submission',
@@ -79,7 +85,7 @@ export const resourceSelector: INodeProperties = {
 		{
 			name: 'Team Member',
 			value: 'teamMember',
-			description: 'Retrieve available team members',
+			description: 'Retrieve team members, their tenant roles and courses, and set or remove course roles',
 		},
 		{
 			name: 'User',

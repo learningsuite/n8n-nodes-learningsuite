@@ -100,6 +100,9 @@ export const webhookProperties: INodeProperties[] = [
 			{ name: 'Exam Completed', value: 'exam.completed' },
 			{ name: 'Exam Graded', value: 'exam.graded' },
 			{ name: 'Group User Access Changed', value: 'group.userAccessChanged' },
+			{ name: 'Guardian Case Opened', value: 'guardian.caseOpened' },
+			{ name: 'Guardian Clarification Received', value: 'guardian.clarificationReceived' },
+			{ name: 'Guardian Member Restriction Changed', value: 'guardian.memberRestrictionChanged' },
 			{ name: 'Lesson Completed', value: 'lesson.completed' },
 			{ name: 'New Access Request', value: 'accessRequest.created' },
 			{ name: 'New Feedback Created', value: 'feedback.created' },
@@ -137,6 +140,12 @@ export const webhookProperties: INodeProperties[] = [
 			{ name: 'Exam Graded Events', value: 'exam-graded-events' },
 			{ name: 'Feedback Events', value: 'feedback-events' },
 			{ name: 'Group User Access Changed Events', value: 'group-user-access-changed-events' },
+			{ name: 'Guardian Case Opened Events', value: 'guardian-case-opened-events' },
+			{ name: 'Guardian Clarification Received Events', value: 'guardian-clarification-received-events' },
+			{
+				name: 'Guardian Member Restriction Changed Events',
+				value: 'guardian-member-restriction-changed-events',
+			},
 			{ name: 'Lesson Completed Events', value: 'lesson-completed-events' },
 			{ name: 'New Login Events', value: 'new-login-events' },
 			{ name: 'User Activation Status Changed Events', value: 'user-activation-status-changed-events' },
@@ -781,6 +790,68 @@ export const webhookProperties: INodeProperties[] = [
 				default: '',
 				description:
 					'Filter for a specific user role. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+			},
+		],
+	},
+	// Guardian Case Opened
+	{
+		displayName: 'Guardian Case Options',
+		name: 'additionalGuardianCaseOpened',
+		type: 'collection',
+		default: {},
+		placeholder: 'Add option',
+		displayOptions: {
+			show: {
+				resource: ['webhook'],
+				operation: ['createSubscription', 'updateSubscription'],
+				eventType: ['guardian.caseOpened'],
+			},
+		},
+		options: [
+			{
+				displayName: 'Minimum Rating',
+				name: 'minRating',
+				type: 'options',
+				default: '',
+				description: 'Only cases whose first detection has at least this rating',
+				options: [
+					{ name: 'All', value: '' },
+					{ name: 'Low', value: 'low' },
+					{ name: 'Medium', value: 'medium' },
+					{ name: 'High', value: 'high' },
+				],
+			},
+		],
+	},
+	// Guardian Member Restriction Changed
+	{
+		displayName: 'Guardian Restriction Options',
+		name: 'additionalGuardianRestrictionChanged',
+		type: 'collection',
+		default: {},
+		placeholder: 'Add option',
+		displayOptions: {
+			show: {
+				resource: ['webhook'],
+				operation: ['createSubscription', 'updateSubscription'],
+				eventType: ['guardian.memberRestrictionChanged'],
+			},
+		},
+		options: [
+			{
+				displayName: 'Action',
+				name: 'action',
+				type: 'options',
+				default: '',
+				description:
+					'Filter by restriction action. Unblocked = a block ended, Released = a clarification was accepted.',
+				options: [
+					{ name: 'All', value: '' },
+					{ name: 'Blocked', value: 'blocked' },
+					{ name: 'Clarification Requested', value: 'clarificationRequested' },
+					{ name: 'Released', value: 'released' },
+					{ name: 'Unblocked', value: 'unblocked' },
+				],
 			},
 		],
 	},

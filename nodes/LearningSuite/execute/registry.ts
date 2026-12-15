@@ -6,6 +6,7 @@ import { calendarEventHandlers } from './calendarEvent.handlers';
 import { communityHandlers } from './community.handlers';
 import { courseHandlers } from './course.handlers';
 import { groupHandlers } from './group.handlers';
+import { guardianHandlers } from './guardian.handlers';
 import { hubHandlers } from './hub.handlers';
 import { memberHandlers } from './member.handlers';
 import { moduleHandlers } from './module.handlers';
@@ -27,6 +28,7 @@ export const registry: HandlersRegistry = {
 	course: courseHandlers,
 	customFields: customFieldsHandlers,
 	group: groupHandlers,
+	guardian: guardianHandlers,
 	hub: hubHandlers,
 	member: memberHandlers,
 	module: moduleHandlers,

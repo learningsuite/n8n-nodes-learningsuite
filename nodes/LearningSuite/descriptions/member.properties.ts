@@ -502,7 +502,7 @@ export const memberProperties: INodeProperties[] = [
 				type: 'dateTime',
 				default: '',
 				description:
-					"Pause the access from today until this date (must be after today, only the date is used). An existing pause is replaced; the access duration is extended by the pause. Cannot be combined with Unlimited Pause or Resume Pause. If the member has access only through a group, a direct access is created and paused, so the member is paused although the group still grants access; afterwards that direct access also grants the bundle's access duration counted from today.",
+					"Pause the access from today until this date. Only the calendar date in UTC is used: the pause ends at midnight of that day in the time zone of the platform, and the day must be after today there. An existing pause is replaced; the access duration is extended by the pause. Cannot be combined with Unlimited Pause or Resume Pause. If the member has access only through a group, a direct access is created and paused, so the member is paused although the group still grants access; afterwards that direct access also grants the bundle's access duration counted from today.",
 			},
 			{
 				displayName: 'Remove Access Until Override',
