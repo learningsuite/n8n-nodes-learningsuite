@@ -12,7 +12,7 @@ export const hubProperties: INodeProperties[] = [
 			{
 				name: 'Add Access',
 				value: 'addAccess',
-				description: 'Grant hub access to selected members, groups, or bundles',
+				description: 'Grant hub access to selected members, team members, groups, or bundles',
 				action: 'Add hub access',
 			},
 			{ name: 'Create', value: 'create', description: 'Create a new hub from a template', action: 'Create hub' },
@@ -34,7 +34,7 @@ export const hubProperties: INodeProperties[] = [
 			{
 				name: 'Remove Access',
 				value: 'removeAccess',
-				description: 'Remove hub access for selected members, groups, or bundles',
+				description: 'Remove hub access for selected members, team members, groups, or bundles',
 				action: 'Remove hub access',
 			},
 		],
@@ -181,5 +181,54 @@ export const hubProperties: INodeProperties[] = [
 		default: [],
 		description:
 			'Select members to grant/remove access. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+	},
+	{
+		displayName: 'Team Members',
+		name: 'teamMembers',
+		type: 'fixedCollection',
+		typeOptions: { multipleValues: true },
+		placeholder: 'Add Team Member',
+		displayOptions: { show: { resource: ['hub'], operation: ['addAccess'] } },
+		default: {},
+		description:
+			'Team members who get access with the given role. Unlike members, team members who already have access get the role as well. Each team member at most once.',
+		options: [
+			{
+				displayName: 'Team Member',
+				name: 'teamMember',
+				values: [
+					{
+						displayName: 'Team Member Name or ID',
+						name: 'id',
+						type: 'options',
+						typeOptions: { loadOptionsMethod: 'teamMember_getTeamMembersById' },
+						default: '',
+						description:
+							'ID or email of the team member. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+					},
+					{
+						displayName: 'Role',
+						name: 'role',
+						type: 'options',
+						options: [
+							{ name: 'Member', value: 'MEMBER', description: 'The team member can view the hub' },
+							{ name: 'Editor', value: 'EDITOR', description: 'The team member can edit the hub' },
+						],
+						default: 'MEMBER',
+						description: 'The role of the team member on the hub',
+					},
+				],
+			},
+		],
+	},
+	{
+		displayName: 'Team Member Names or IDs',
+		name: 'teamMemberIds',
+		type: 'multiOptions',
+		typeOptions: { loadOptionsMethod: 'teamMember_getTeamMembersById' },
+		displayOptions: { show: { resource: ['hub'], operation: ['removeAccess'] } },
+		default: [],
+		description:
+			'Select team members whose access is removed (IDs or emails). Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
 	},
 ];

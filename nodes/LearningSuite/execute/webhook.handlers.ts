@@ -231,6 +231,19 @@ function buildDesiredFilter(ctx: ExecuteContext, i: number, eventType: string): 
 			break;
 		}
 
+		// ---------------- Guardian
+		case 'guardian.caseOpened': {
+			const col = getCol(ctx, i, 'additionalGuardianCaseOpened') as { minRating?: string };
+			if (col?.minRating) filter.minRating = String(col.minRating);
+			break;
+		}
+
+		case 'guardian.memberRestrictionChanged': {
+			const col = getCol(ctx, i, 'additionalGuardianRestrictionChanged') as { action?: string };
+			if (col?.action) filter.action = String(col.action);
+			break;
+		}
+
 		default:
 			break;
 	}

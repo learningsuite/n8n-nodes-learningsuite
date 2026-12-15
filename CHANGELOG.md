@@ -4,6 +4,37 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2026-12-15
+
+### Added
+
+- Support for LearningSuite API 1.33.1
+- **Guardian resource** for the new `/guardian` endpoints
+  - **Get Many Cases** for `GET /guardian/cases`, with status filter (`OPEN`, `AWAITING_CLARIFICATION`, `CLARIFICATION_RECEIVED`, `CLOSED`) and limit/offset
+  - **Get Case** for `GET /guardian/cases/{caseId}`: the case with its newest 50 detections and its review timeline; dropdown with all cases that are not closed
+  - **Get Member Status** for `GET /guardian/members/{userId}`: monitored, blocked, or whitelisted, current restriction, risk score, and open case
+  - **Add Note**, **Mark as No Threat**, **Block**, **Unblock**, **Request Clarification**, **Whitelist**, and **Remove From Whitelist** for the `/guardian/members/{userId}/…` actions, each in the name of an acting team member (`adminUserId`); Block with optional `Blocked Until`, Request Clarification with `Lock Member Until` (`sent`, `reviewed`, `none`)
+- **Guardian webhook events** in the instant trigger and in Webhook → Create/Update Subscription
+  - **Guardian Case Opened** (`guardian.caseOpened`), with optional `minRating` filter
+  - **Guardian Member Restriction Changed** (`guardian.memberRestrictionChanged`), with optional `action` filter (`blocked`, `clarificationRequested`, `unblocked`, `released`)
+  - **Guardian Clarification Received** (`guardian.clarificationReceived`)
+- **Webhook → Get Sample Data**: `Guardian Case Opened Events`, `Guardian Member Restriction Changed Events`, and `Guardian Clarification Received Events`
+- **Team Member → Get Roles** for `GET /team-members/roles`: all tenant roles (system and custom roles) with type (`global` or `course`) and permissions
+- **Team Member → Get Courses** for `GET /team-members/{userId}/courses`: the courses of a team member with the role they effectively have on each
+- **Team Member → Set Course Roles** for `PUT /team-members/{userId}/courses`: binds a course role to up to 1000 courses; role dropdown with the tenant roles of type `course`
+- **Team Member → Remove Course Roles** for `DELETE /team-members/{userId}/courses`
+- **Course → Get Team Members** for `GET /courses/{courseId}/team-members`, with limit/offset
+- **Hub → Add Access**: `Team Members` with role `Member` or `Editor` (`teamMembers`); **Hub → Remove Access**: `Team Member Names or IDs` (`teamMemberIds`)
+
+### Changed
+
+- **Role → Get Many** is marked as deprecated in its description and shows a notice: LearningSuite API 1.33.1 deprecated `GET /user/roles`. The operation keeps working; use Team Member → Get Roles for the new tenant roles
+- The role filter of the webhook events New Login (`userRoleId`) and User Activation Status Changed (`roleId`) lists the legacy roles from a fixed list instead of loading them from `GET /user/roles`; the API accepts only these values there
+- The team member dropdowns show the tenant roles (`roleIds`) of a team member instead of the deprecated `roleId`
+- **Team Member → Get by ID** accepts an email as well
+- **Custom Fields**: the descriptions of `Profile ID`, `Profile Index`, and `Profile Name` explain that a profile that does not exist now fails with status 400 (Get Store Values still falls back to the default profile)
+- **Member → Add Bundles to Member**: the description of `Pause Until` explains that only the calendar date in UTC is used and that the pause ends at midnight in the time zone of the platform
+
 ## [1.7.0] - 2026-11-17
 
 ### Added

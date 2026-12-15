@@ -18,6 +18,7 @@ import * as loCalendarEvent from './methods/loadOptions/calendarEvent.loadOption
 import * as loCommunity from './methods/loadOptions/community.loadOptions';
 import * as loCourse from './methods/loadOptions/course.loadOptions';
 import * as loGroup from './methods/loadOptions/group.loadOptions';
+import * as loGuardian from './methods/loadOptions/guardian.loadOptions';
 import * as loHub from './methods/loadOptions/hub.loadOptions';
 import * as loMember from './methods/loadOptions/member.loadOptions';
 import * as loModule from './methods/loadOptions/module.loadOptions';
@@ -40,6 +41,7 @@ import { calendarEventProperties } from './descriptions/calendarEvent.properties
 import { communityProperties } from './descriptions/community.properties';
 import { courseProperties } from './descriptions/course.properties';
 import { groupProperties } from './descriptions/group.properties';
+import { guardianProperties } from './descriptions/guardian.properties';
 import { hubProperties } from './descriptions/hub.properties';
 import { memberProperties } from './descriptions/member.properties';
 import { moduleProperties } from './descriptions/module.properties';
@@ -59,6 +61,7 @@ import { calendarEventHandlers } from './execute/calendarEvent.handlers';
 import { communityHandlers } from './execute/community.handlers';
 import { courseHandlers } from './execute/course.handlers';
 import { groupHandlers } from './execute/group.handlers';
+import { guardianHandlers } from './execute/guardian.handlers';
 import { hubHandlers } from './execute/hub.handlers';
 import { memberHandlers } from './execute/member.handlers';
 import { moduleHandlers } from './execute/module.handlers';
@@ -80,6 +83,7 @@ const registry: HandlersRegistry = {
 	course: { ...courseHandlers },
 	customFields: { ...customFieldsHandlers },
 	group: { ...groupHandlers },
+	guardian: { ...guardianHandlers },
 	hub: { ...hubHandlers },
 	member: { ...memberHandlers },
 	module: { ...moduleHandlers },
@@ -129,6 +133,7 @@ export class LearningSuite implements INodeType {
 			...courseProperties,
 			...customFieldsProperties,
 			...groupProperties,
+			...guardianProperties,
 			...hubProperties,
 			...memberProperties,
 			...moduleProperties,
@@ -150,6 +155,7 @@ export class LearningSuite implements INodeType {
 			...loCourse,
 			...loCustomFields,
 			...loGroup,
+			...loGuardian,
 			...loHub,
 			...loMember,
 			...loModule,

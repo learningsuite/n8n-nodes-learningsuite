@@ -57,6 +57,9 @@ const INSTANT_EVENTS = new Set<string>([
 	'exam.graded',
 	'feedback.created',
 	'group.userAccessChanged',
+	'guardian.caseOpened',
+	'guardian.clarificationReceived',
+	'guardian.memberRestrictionChanged',
 	'lesson.completed',
 	'login.new',
 	'submission.created',
@@ -293,6 +296,19 @@ function buildDesiredFilter(this: IHookFunctions, event: string): { filter: IDat
 			if (col?.roleId) filter.roleId = String(col.roleId);
 			break;
 		}
+		// ---------------- Guardian
+		case 'guardian.caseOpened': {
+			const col = getCol('additionalGuardianCaseOpened') as { minRating?: string };
+			if (col?.minRating) filter.minRating = String(col.minRating);
+			break;
+		}
+
+		case 'guardian.memberRestrictionChanged': {
+			const col = getCol('additionalGuardianRestrictionChanged') as { action?: string };
+			if (col?.action) filter.action = String(col.action);
+			break;
+		}
+
 		default:
 			break;
 	}

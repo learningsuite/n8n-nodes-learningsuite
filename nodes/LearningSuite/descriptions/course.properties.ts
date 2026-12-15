@@ -52,6 +52,12 @@ export const courseProperties: INodeProperties[] = [
 				action: 'Get course submissions',
 			},
 			{
+				name: 'Get Team Members',
+				value: 'getTeamMembers',
+				description: 'List the team members with access to a course and the role they effectively have on it',
+				action: 'Get course team members',
+			},
+			{
 				name: 'Publish',
 				value: 'publishCourse',
 				description: 'Publish all pending changes of a course to a new version',
@@ -79,6 +85,7 @@ export const courseProperties: INodeProperties[] = [
 					'getMembers',
 					'getAccessRequests',
 					'getSubmissions',
+					'getTeamMembers',
 					'createLesson',
 					'publishCourse',
 				],
@@ -370,7 +377,7 @@ export const courseProperties: INodeProperties[] = [
 		displayOptions: {
 			show: {
 				resource: ['course'],
-				operation: ['getMembers', 'getAccessRequests', 'getSubmissions'],
+				operation: ['getMembers', 'getAccessRequests', 'getSubmissions', 'getTeamMembers'],
 			},
 		},
 	},
@@ -383,7 +390,7 @@ export const courseProperties: INodeProperties[] = [
 		displayOptions: {
 			show: {
 				resource: ['course'],
-				operation: ['getMembers', 'getAccessRequests', 'getSubmissions'],
+				operation: ['getMembers', 'getAccessRequests', 'getSubmissions', 'getTeamMembers'],
 			},
 		},
 	},

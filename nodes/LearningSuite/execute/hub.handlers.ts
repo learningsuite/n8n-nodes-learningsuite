@@ -1,4 +1,5 @@
 import type { IDataObject } from 'n8n-workflow';
+import { NodeOperationError } from 'n8n-workflow';
 import { lsRequest, toIdArray } from '../shared';
 import type { ExecuteHandler } from '../exec.types';
 
@@ -34,6 +35,23 @@ const addAccess: ExecuteHandler = async (ctx, i) => {
 	if (memberIds.length) body.memberIds = memberIds;
 	if (groupIds.length) body.groupIds = groupIds;
 	if (bundleIds.length) body.bundleIds = bundleIds;
+
+	const teamMemberRows = (ctx.getNodeParameter('teamMembers.teamMember', i, []) as IDataObject[]) ?? [];
+	const teamMembers: IDataObject[] = [];
+	const seen = new Set<string>();
+	for (const row of teamMemberRows) {
+		const id = String(row.id ?? '').trim();
+		if (!id) continue;
+		if (seen.has(id)) {
+			throw new NodeOperationError(ctx.getNode(), `Team member "${id}" is listed more than once.`, {
+				itemIndex: i,
+			});
+		}
+		seen.add(id);
+		teamMembers.push({ id, role: String(row.role ?? 'MEMBER') });
+	}
+	if (teamMembers.length) body.teamMembers = teamMembers;
+
 	return await lsRequest.call(ctx, 'PUT', `/hub/${hubId}/access`, { body });
 };
 
@@ -46,6 +64,8 @@ const removeAccess: ExecuteHandler = async (ctx, i) => {
 	if (memberIds.length) body.memberIds = memberIds;
 	if (groupIds.length) body.groupIds = groupIds;
 	if (bundleIds.length) body.bundleIds = bundleIds;
+	const teamMemberIds = toIdArray(ctx.getNodeParameter('teamMemberIds', i, []));
+	if (teamMemberIds.length) body.teamMemberIds = teamMemberIds;
 	return await lsRequest.call(ctx, 'DELETE', `/hub/${hubId}/access`, { body });
 };
 

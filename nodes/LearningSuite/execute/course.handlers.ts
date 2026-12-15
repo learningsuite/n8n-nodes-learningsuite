@@ -44,6 +44,16 @@ const getAccessRequests: ExecuteHandler = async (ctx, i) => {
 	return await lsRequest.call(ctx, 'GET', `/courses/${courseId}/access-requests`, { qs });
 };
 
+const getTeamMembers: ExecuteHandler = async (ctx, i) => {
+	const courseId = ctx.getNodeParameter('courseId', i) as string;
+	const limit = ctx.getNodeParameter('limit', i, 100) as number;
+	const offset = ctx.getNodeParameter('offset', i, 0) as number;
+
+	return await lsRequest.call(ctx, 'GET', `/courses/${encodeURIComponent(courseId)}/team-members`, {
+		qs: { limit, offset },
+	});
+};
+
 const getSubmissions: ExecuteHandler = async (ctx, i) => {
 	const courseId = ctx.getNodeParameter('courseId', i) as string;
 	const limit = ctx.getNodeParameter('limit', i, 15) as number;
@@ -140,6 +150,7 @@ export const courseHandlers = {
 	getMembers,
 	getAccessRequests,
 	getSubmissions,
+	getTeamMembers,
 	createLesson,
 	publishCourse,
 	updateLesson,
